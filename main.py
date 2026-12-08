@@ -10,6 +10,7 @@ and the nerve of a system that is not sorry enough.
 """
 
 import os
+import shutil
 
 EXCUSE = (
     "The Redis cache didn't fail \u2014 I evicted it myself, politely, "
@@ -22,14 +23,12 @@ def main() -> int:
     # Create the output directory (recursively) without ever deleting it.
     os.makedirs(out_dir, exist_ok=True)
     # Clear only the children of the output directory, never the dir itself.
+    # Nested directories are removed recursively, so a stale run cannot
+    # leave a deep tree behind.
     for name in os.listdir(out_dir):
         path = os.path.join(out_dir, name)
         if os.path.isdir(path) and not os.path.islink(path):
-            for sub in os.listdir(path):
-                sub_path = os.path.join(path, sub)
-                if os.path.isfile(sub_path) or os.path.islink(sub_path):
-                    os.unlink(sub_path)
-            os.rmdir(path)
+            shutil.rmtree(path)
         else:
             os.unlink(path)
 
